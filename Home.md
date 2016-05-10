@@ -131,7 +131,7 @@ Sets the graph contents for the `flo` object based on the textual representation
 #### graphToText(flo, definition)
 Convert the current graph available from the `flo` object into a textual representation which is then set (as the `text` property) on the `definition` object.
 #### load()
-Returns a promise that resolves to a `metamodel` object. The `metamodel` object layout is a map of element `group` names to a map of elements that belong to this `group`. The map of elements that belong to the `group` is a mapping between element's `name` and element's [Metadata Object](https://github.com/spring-projects/spring-flo/wiki#elements-metadata)
+Returns a promise that resolves to a `metamodel` object. The `metamodel` object layout is a map of element `group` names to a map of elements that belong to this `group`. The map of elements that belong to the `group` is a mapping between element's `name` and element's [Metadata Object](https://github.com/spring-projects/spring-flo/wiki#element-metadata)
 #### refresh() _(Optional)_
 Refreshes the meta-model and returns a promise that is resolved to the same result as [load()](#load). Refresh should also fire event to `metamodel` change listeners.
 #### encodeTextToDSL(text) _(Optional)_
