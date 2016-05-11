@@ -2,7 +2,7 @@
 Spring Flo is a set of [Angular JS](https://angularjs.org/) directives for a diagram editor able to represent a DSL graphically and synchronize graphical and textual representation of that DSL. Graphical representation is done with a [Joint JS](http://jointjs.com/) graph object, textual representation can be either a plain HTML element (such as `<textarea>`) or a feature rich editor based on [CodeMirror](https://codemirror.net/) available via the Flo directive.
 
 ## How to embed Spring Flo in your application:
-Spring Flo can be used in any angular application via the `flo-editor` directive. The controller for the directive creates/populates `flo` ([Flo](#flo)) and `definition` ([Definition](#definition)) objects. These objects are how a consuming client interoperates with flo.. The `definition` object is a two-way binding to read/write the DSL textual representation. The `flo` object is a two-way binding for working with the graphical representation of the DSL (including controlling editor features such as zooming, grid, layout etc.).
+Spring Flo can be used in any angular application via the `flo-editor` directive. The controller for the directive creates/populates `flo` ([Flo](#flo)) and `definition` ([Definition](#definition)) objects. These objects are how a consuming client interoperates with Flo. The `definition` object is a two-way binding to read/write the DSL textual representation. The `flo` object is a two-way binding for working with the graphical representation of the DSL (including controlling editor features such as zooming, grid, layout etc.).
 
 (Links to a real project embedding Flo will be integrated here shortly)
 
