@@ -116,7 +116,7 @@ The Flo editor internally maintains the text DSL in the `definition` object it o
     <button ng-click="flo.deleteSelectedNode()" ng-disabled="!flo.getSelection()">Delete</button>
     <button ng-click="flo.noPalette = !flo.noPalette" ng-class="{on:!flo.noPalette}">Palette</button>
   </div>
-  <textarea dsl-editor ng-model="definition.text"></textarea>
+  <textarea dsl-editor></textarea>
 </flo-editor>
 ```
 
