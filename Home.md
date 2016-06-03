@@ -4,13 +4,13 @@ Spring Flo is a set of [Angular JS](https://angularjs.org/) directives for a dia
 ## How to embed Spring Flo in your application:
 Spring Flo can be used in any angular application via the `flo-editor` directive. The controller for the directive creates/populates `flo` ([Flo](#flo)) and `definition` ([Definition](#definition)) objects. These objects are how a consuming client interoperates with Flo. The `definition` object is a two-way binding to read/write the DSL textual representation. The `flo` object is a two-way binding for working with the graphical representation of the DSL (including controlling editor features such as zooming, grid, layout etc.).
 
-(Links to a real project embedding Flo will be integrated here shortly)
+There is a sample project in the samples subfolder of the spring-flo repo: https://github.com/spring-projects/spring-flo/tree/master/samples/spring-flo-sample - this sample will be referenced throughout the documentation below to give a pointer to a real use of each feature.
 
-The initial step of embedding Flo into angular application is simply to use the `flo-editor` directive on a page or in angular template.
+The initial step of embedding Flo into angular application is simply to use the `flo-editor` directive on a page or in angular template. 
 ```html
 <flo-editor></flo-editor>
 ```
-The above results in a page with a skeleton for the editor: empty palette and empty canvas. Flo defines UI for the editor and graph interactions but needs domain knowledge from the client to be actually useful. There are actually three services the consuming client can provide to control the behaviour of Flo, only one of which is mandatory:
+The above results in a page with a skeleton for the editor: empty palette and empty canvas. See the [sample usage](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/index.html) for a more sophisticated configuration. Flo defines UI for the editor and graph interactions but needs domain knowledge from the client to be actually useful. There are actually three services the consuming client can provide to control the behaviour of Flo, only one of which is mandatory:
 
 1. Service that defines the types of element being represented by the graph and converts both ways between the domain DSL textual format and the graph format (required)
 2. Service that defines the visual representation of the nodes and links on the graph
@@ -20,7 +20,7 @@ Implementations should be provided by the client as angular services that adhere
 
 Many of the service functions have sensible defaults. In this section we will discuss the important ones, only some of which are mandatory.
 
-In order to populate the palette with content, Flo needs to know about your domain. What are the 'things' you are linking together in your graph? Implementing the [Metamodel Service](#metamodel-service) [load()](#load) function will provide that information to Flo.
+In order to populate the palette with content, Flo needs to know about your domain. What are the 'things' you are linking together in your graph? Implementing the [Metamodel Service](#metamodel-service) [load()](#load) function will provide that information to Flo. 
 ```javascript
 app.factory('MyPageMetamodelService', ['$log', function($log) {
   return {
@@ -28,12 +28,12 @@ app.factory('MyPageMetamodelService', ['$log', function($log) {
   };
 }]);
 ```
-Once defined, the services can be supplied by name to the parents scope (via parent controller `$scope.metamodelServiceName = 'MyPageMetamodelService';`.) or directly to the `flo-editor` directive (via `metamodel-service-name` attribute on `<flo-editor>` element). Lets modify the `flo-editor` directive:
+The sample includes a more complete [metamodel service](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/js/metamodel-service.js). Once defined, the services can be supplied by name to the parents scope (via parent controller `$scope.metamodelServiceName = 'MyPageMetamodelService';`.) or directly to the `flo-editor` directive (via `metamodel-service-name` attribute on `<flo-editor>` element). Lets modify the `flo-editor` directive:
 ```html
 <flo-editor metamodel-service-name="MyPageMetamodelService">
 </flo-editor>
 ```
-Once the Metamodel Service is hooked up to the editor the palette will be populated based on the metamodel object obtained from the Metamodel Service. You should then be able to drop nodes on the canvas, connect nodes with links, move them around. Note that visual representation of nodes and links might be far from what is desired. Implementing a [Render Service](#render-service) enables you to customize that look and feel (in the absence of a provided render service, Flo performs some very basic rendering). A basic render service will implement the [createNode()](#createnodemetadata-properties-optional) and [createLink()](#createlinksource-target-metadata-properties-optional) functions (see also [Joint JS API Docs](http://jointjs.com/api)) to get the right look and feel for the shapes on the palette and canvas.
+This is also how the sample [index.html](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/index.html) does it. Once the Metamodel Service is hooked up to the editor the palette will be populated based on the metamodel object obtained from the Metamodel Service. You should then be able to drop nodes on the canvas, connect nodes with links, move them around. Note that visual representation of nodes and links might be far from what is desired. Implementing a [Render Service](#render-service) enables you to customize that look and feel (in the absence of a provided render service, Flo performs some very basic rendering). A basic render service will implement the [createNode()](#createnodemetadata-properties-optional) and [createLink()](#createlinksource-target-metadata-properties-optional) functions (see also [Joint JS API Docs](http://jointjs.com/api)) to get the right look and feel for the shapes on the palette and canvas.
 ```javascript
 app.factory('MyPageRenderService', ['$log', function($log) {
   return {
@@ -42,7 +42,7 @@ app.factory('MyPageRenderService', ['$log', function($log) {
   };
 }]);
 ```
-As with the metamodel service, connect it to the `flo-editor` directive
+The sample includes a more complete [render service](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/js/render-service.js). As with the metamodel service, connect it to the `flo-editor` directive
 ```html
 <flo-editor
   metamodel-service-name="MyPageMetamodelService" 
@@ -69,7 +69,7 @@ app.factory('MyPageEditorService', ['$log', function($log) {
   };
 }]);
 ```
-Rendering for handles and validation markers (decorations) must be provided by the Render Service since they are required by Editor Service. There is no out-of-the-box rendering defined in Spring-Flo for rendering handles and error marker decoration shapes. Consequently, if you define `validateNode()` and `createHandles()` in the Editor Service then `createDecoration()` and `createHandle` must be implemented in the Render Service.
+The sample includes a more complete [editor service](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/js/editor-service.js). Rendering for handles and validation markers (decorations) must be provided by the Render Service since they are required by Editor Service. There is no out-of-the-box rendering defined in Spring-Flo for rendering handles and error marker decoration shapes. Consequently, if you define `validateNode()` and `createHandles()` in the Editor Service then `createDecoration()` and `createHandle` must be implemented in the Render Service.
 ```javascript
 app.factory('MyPageRenderService', ['$log', function($log) {
   return {
@@ -106,6 +106,7 @@ app.factory('MyPageMetamodelService', ['$log', function($log) {
   };
 }]);
 ```
+The sample includes basic implementations of [graph-to-text](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/js/graph-to-text.js) and [text-to-graph](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/js/text-to-graph.js) for a 'demo' DSL, those are used by the [sample metamodel service](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/js/metamodel-service.js).
 The Flo editor internally maintains the text DSL in the `definition` object it only remains to be exposed in the UI. The text DSL can be displayed either by plain HTML elements such as `<textarea>` or advanced [CodeMirror](https://codemirror.net/) based `dsl-editor` directive. Lets modify the HTML to have the text DSL UI with help from the `dsl-editor` directive.
 ```html
 <flo-editor
@@ -125,7 +126,7 @@ The HTML above translates into a page with toolbar for buttons (Layout and Show/
 ## All the extension points:
 
 ### Metamodel Service
-This service enables the domain in which Flo is being used to specify what kinds of element are being connected together in the graph and also how the graph should be converted to-and-from a textual representation.
+This service enables the domain in which Flo is being used to specify what kinds of element are being connected together in the graph and also how the graph should be converted to-and-from a textual representation. [Sample metamodel service is here](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/js/metamodel-service.js).
 #### textToGraph(flo, definition)
 Sets the graph contents for the `flo` object based on the textual representation of the DSL from `definition` object. Text is transformed into the corresponding Joint JS graph content. The graph is to be populated via `flo` objects functions such as `flo.createLink()` and `flo.createNode()` and cleared with `flo.clearGraph`
 #### graphToText(flo, definition)
@@ -146,7 +147,7 @@ Removes `metamodel` events listener. (See [Metamodel Listener](#metamodel-listen
 Check if the the value being specified for the key on the specified element is allowed. For example: if the key takes an integer, don't allow alphabetic characters.
 
 ### Render Service
-The service is responsible for visual representation of graph elements based on the metadata (coming from [Metamodel Service](#metamodel-service)). This service is **optional**.
+The service is responsible for visual representation of graph elements based on the metadata (coming from [Metamodel Service](#metamodel-service)). This service is **optional**. [Sample render service is here](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/js/render-service.js).
 #### createNode(metadata, properties) _(Optional)_
 Creates an instance of Joint JS graph node model object (`joint.dia.Element`). Parameters that may affect the kind of node model object are element's [metadata](#element-metadata) and map of properties (if any passed in).
 #### createLink(source, target, metadata, properties) _(Optional)_
@@ -179,7 +180,7 @@ Performs some visual update of the graph or, which is more likely, the passed in
 This function allows you to customize what are the anchor points of links. The function must return a point (with `x` and `y` properties) where the link anchors to the element. The function takes the link view, element view, the `port` (SVG element) the link should stick to and a reference point (either the closest vertex or the anchor point on the other side of the link).
 
 ### Editor Service
-The service responsible for providing Flo editor with rich editing capabilities such as handles around selected shapes, custom drag and drop behaviour, live and static validation. This service is **optional**.
+The service responsible for providing Flo editor with rich editing capabilities such as handles around selected shapes, custom drag and drop behaviour, live and static validation. This service is **optional**. [Sample editor service is here](https://github.com/spring-projects/spring-flo/blob/master/samples/spring-flo-sample/src/main/resources/static/js/editor-service.js)
 #### createHandles(flo, createHandle, selected) _(Optional)_
 Called when node is selected and handles can be displayed. Handles are usually small shapes around the `selected` Joint JS node in `flo` editor interactions with which modify properties on `selected` node, i.e. resize or delete handles. Call `createHandle(selected, kind, clickHandlerFunction, coordinate)` function to create a handle. The `kind` parameter is a `string` kind of a handle, `clickHandlerFunction` is performed when handle has been clicked on and `coordinate` is the place to put the handle shape. Note that if this function is implemented then Render Service `createHandle(...)` function must be implemented as well. The framework will remove handles automatically when needed, hence no need to worry about this on the client side.
 #### validatePort(paper, view, portView) _(Optional)_
